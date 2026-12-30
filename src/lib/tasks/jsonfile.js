@@ -75,6 +75,25 @@ module.exports.getTemplate = function getTemplate( grunt, task, targetconfig ) {
   }
   return grunt.file.readJSON( reference );
 };
+
+/**
+ *  Creates an own data property, including for the special `__proto__` key.
+ *
+ *  @param   {Object|Array} destination - The object or array that is changed.
+ *  @param   {string}       key         - The own property to create or replace.
+ *  @param   {*}            value       - The value of the property.
+ *  @returns {undefined}
+ *  @ignore
+ */
+function setOwnValue( destination, key, value ) {
+  Object.defineProperty( destination, key, {
+    configurable: true,
+    enumerable:   true,
+    value,
+    writable:     true
+  });
+}
+
 /**
  *  Assigns all enumerable own properties from `source` to `destination`.
  *
@@ -111,7 +130,7 @@ module.exports.setValues = function setValues( destination, source ) {
   }
   Object.entries( structuredClone( source )).forEach(([ key, value ]) => {
     if ( value === undefined ) { delete destination[ key ]; }
-    else destination[ key ] = value;
+    else setOwnValue( destination, key, value );
   });
   return destination;
 }
@@ -140,19 +159,22 @@ module.exports.setValues = function setValues( destination, source ) {
  */
 function applyValues( destination, source, add ) {
   Object.keys( source ).forEach(( key ) => {
-    const value   = source[ key ];
-    const current = destination[ key ];
+    const value      = source[ key ];
+    const current    = destination[ key ];
+    const hasOwn     = Object.hasOwn( destination, key );
+    const canRecurse = hasOwn &&
+      (( utils.isPlainObject( current ) && utils.isPlainObject( value )) ||
+       ( Array.isArray( current )       && Array.isArray( value )));
 
-    if ( value === null || ( ! add && ! Object.hasOwn( destination, key ))) { return; }
+    if ( value === null || ( ! add && ! hasOwn )) { return; }
 
     if ( value === undefined ) {
          delete destination[ key ];
     }
-    else if (( utils.isPlainObject( current ) && utils.isPlainObject( value )) ||
-             ( Array.isArray( current )       && Array.isArray( value ))) {
+    else if ( canRecurse ) {
          applyValues( current, value, add );
     }
-    else destination[ key ] = structuredClone( value );
+    else setOwnValue( destination, key, structuredClone( value ));
   });
   return destination;
 }
@@ -182,7 +204,7 @@ function applyValues( destination, source, add ) {
  *  @param   {Object} destination - The target object that will receive merged values.
  *  @param   {Object} source      - The object containing values that will be merged
  *                                  into `destination`.
- *  @returns {Object} The mutated `destination` object.
+ *  @returns  {Object} The mutated `destination` object.
  *  @throws  {TypeError} If `destination` or `source` is not a plain object.
  */
 module.exports.mergeValues = function mergeValues( destination, source ) {
@@ -211,7 +233,7 @@ module.exports.mergeValues = function mergeValues( destination, source ) {
  *  @param   {Object} destination - The target object that will receive updated values.
  *  @param   {Object} source      - The object containing values that will be applied
  *                                  to `destination`.
- *  @returns {Object} The mutated `destination` object.
+ *  @returns  {Object} The mutated `destination` object.
  *  @throws  {TypeError} If `destination` or `source` is not a plain object.
  */
 module.exports.updateValues = function updateValues( destination, source ) {
@@ -278,3 +300,4 @@ module.exports.runTask = function runTask( grunt, task ) {
     grunt.file.write( destfile, grunt.util.normalizelf( JSON.stringify( jsontemplate, null, 2 ) + eof ));
   });
 }
+

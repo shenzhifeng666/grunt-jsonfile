@@ -109,6 +109,18 @@ describe( "05.02.tasks.jsonfile.setValues.spec.js", () => {
         expect( dest.a ).to.be( 1 );
     });
 
+    it( "should preserve an own __proto__ key without changing the prototype (#255)", () => {
+        const dest = {};
+        const src  = JSON.parse( '{"__proto__":{"polluted":"yes"},"safe":1}' );
+        const prototype = Object.getPrototypeOf( dest );
+
+        jsonfile.setValues( dest, src );
+
+        expect( Object.hasOwn( dest, "__proto__" )).to.be( true );
+        expect( Object.getPrototypeOf( dest )).to.be( prototype );
+        expect( JSON.parse( JSON.stringify( dest ))).to.eql( src );
+    });
+
     // === Structured clone errors ===
     it( "should throw if source contains non-clonable value (e.g., function)", () => {
         const dest = {};
@@ -128,3 +140,4 @@ describe( "05.02.tasks.jsonfile.setValues.spec.js", () => {
     });
   });
 });
+

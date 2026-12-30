@@ -112,6 +112,22 @@ describe( "05.03.tasks.jsonfile.mergeValues.spec.js", () => {
         jsonfile.mergeValues( destination, source );
         expect({ ...destination }).to.eql({ a: 1, b: 2 });
     });
+    it( "should preserve an own __proto__ key without polluting prototypes (#255)", () => {
+        const destination = {};
+        const source      = JSON.parse( '{"__proto__":{"polluted":"yes"},"safe":1}' );
+        const prototype   = Object.getPrototypeOf( destination );
+
+        try {
+          jsonfile.mergeValues( destination, source );
+
+          expect( Object.hasOwn( destination, "__proto__" )).to.be( true );
+          expect( Object.getPrototypeOf( destination )).to.be( prototype );
+          expect( JSON.parse( JSON.stringify( destination ))).to.eql( source );
+          expect( Object.hasOwn( Object.prototype, "polluted" )).to.be( false );
+        } finally {
+          delete Object.prototype.polluted;
+        }
+    });
   });
 
   describe( "Testing the rules of 'mergeValues' for the indexes of an array (#134)", () => {
@@ -184,3 +200,4 @@ describe( "05.03.tasks.jsonfile.mergeValues.spec.js", () => {
     });
   });
 });
+
