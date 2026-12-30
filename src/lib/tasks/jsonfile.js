@@ -204,7 +204,7 @@ function applyValues( destination, source, add ) {
  *  @param   {Object} destination - The target object that will receive merged values.
  *  @param   {Object} source      - The object containing values that will be merged
  *                                  into `destination`.
- *  @returns  {Object} The mutated `destination` object.
+ *  @returns {Object} The mutated `destination` object.
  *  @throws  {TypeError} If `destination` or `source` is not a plain object.
  */
 module.exports.mergeValues = function mergeValues( destination, source ) {
@@ -233,7 +233,7 @@ module.exports.mergeValues = function mergeValues( destination, source ) {
  *  @param   {Object} destination - The target object that will receive updated values.
  *  @param   {Object} source      - The object containing values that will be applied
  *                                  to `destination`.
- *  @returns  {Object} The mutated `destination` object.
+ *  @returns {Object} The mutated `destination` object.
  *  @throws  {TypeError} If `destination` or `source` is not a plain object.
  */
 module.exports.updateValues = function updateValues( destination, source ) {
@@ -300,4 +300,3 @@ module.exports.runTask = function runTask( grunt, task ) {
     grunt.file.write( destfile, grunt.util.normalizelf( JSON.stringify( jsontemplate, null, 2 ) + eof ));
   });
 }
-
